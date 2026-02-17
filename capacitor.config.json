@@ -1,0 +1,9 @@
+{
+  "appId": "com.blastgame.app",
+  "appName": "Blast",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

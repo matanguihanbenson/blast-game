@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Native/Capacitor Android (not needed for Vercel web deploy)
+android/
+
+# Generated Capacitor web bundle (duplicated web assets)
+www/
+
+# Common build/cache outputs
+dist/
+build/
+coverage/
+.cache/
+*.tmp
