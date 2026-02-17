@@ -30,3 +30,4 @@ build/
 coverage/
 .cache/
 *.tmp
+.vercel

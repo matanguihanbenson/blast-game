@@ -8,6 +8,7 @@ const SCREENS = {
 
 const loadingFill = document.getElementById('loadingFill');
 const loadingText = document.getElementById('loadingText');
+const bgmAudio = document.getElementById('bgmAudio');
 const playBtn = document.getElementById('playBtn');
 const quizClashBtn = document.getElementById('quizClashBtn');
 const backBtn = document.getElementById('backBtn');
@@ -158,6 +159,48 @@ const qcRuntime = {
 let bgTransitionTimer = 0;
 let waveFxInitialized = false;
 let cachedUiScale = 1;
+let bgmStarted = false;
+let bgmUnlockListenersBound = false;
+let bgmUnlockHandler = null;
+
+function unbindBgmUnlockListeners() {
+  if (!bgmUnlockListenersBound || !bgmUnlockHandler) return;
+  window.removeEventListener('pointerdown', bgmUnlockHandler, true);
+  window.removeEventListener('touchstart', bgmUnlockHandler, true);
+  window.removeEventListener('keydown', bgmUnlockHandler, true);
+  bgmUnlockListenersBound = false;
+  bgmUnlockHandler = null;
+}
+
+function bindBgmUnlockListeners() {
+  if (bgmUnlockListenersBound || bgmStarted || !bgmAudio) return;
+  bgmUnlockHandler = () => {
+    startBgmIfPossible();
+  };
+  bgmUnlockListenersBound = true;
+  window.addEventListener('pointerdown', bgmUnlockHandler, { capture: true });
+  window.addEventListener('touchstart', bgmUnlockHandler, { capture: true });
+  window.addEventListener('keydown', bgmUnlockHandler, { capture: true });
+}
+
+function startBgmIfPossible() {
+  if (!bgmAudio || bgmStarted) return;
+  bgmAudio.volume = 0.4;
+  const playPromise = bgmAudio.play();
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise
+      .then(() => {
+        bgmStarted = true;
+        unbindBgmUnlockListeners();
+      })
+      .catch(() => {
+        bindBgmUnlockListeners();
+      });
+    return;
+  }
+  bgmStarted = true;
+  unbindBgmUnlockListeners();
+}
 
 const QC_NAME_STORAGE_KEY = 'blast.qc.name';
 const QC_NAME_MIN_LEN = 2;
@@ -2784,6 +2827,10 @@ function setScreen(active) {
     if (!isInNew && typeof prevActiveEl.blur === 'function') prevActiveEl.blur();
   }
   focusFirstInScreen(newScreen);
+
+  if (active === 'welcome') {
+    startBgmIfPossible();
+  }
 }
 
 // Gameplay movement boundaries (percent of the gameplay canvas).
